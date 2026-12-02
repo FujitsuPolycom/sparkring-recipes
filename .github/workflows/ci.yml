@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout sparkring-recipes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: recipes
       - name: Read pinned sparkring core commit
@@ -34,16 +34,17 @@ jobs:
           import json
           pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
           repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          commit = pin["commit"]
           print(f"repo={repo}")
-          print(f"commit={pin[\"commit\"]}")
+          print(f"commit={commit}")
           ' >> "$GITHUB_OUTPUT"
       - name: Checkout pinned sparkring core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ steps.core-pin.outputs.repo }}
           ref: ${{ steps.core-pin.outputs.commit }}
           path: sparkring
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies
@@ -71,8 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies
@@ -91,7 +92,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout sparkring-recipes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: recipes
       - name: Read pinned sparkring core commit
@@ -102,16 +103,17 @@ jobs:
           import json
           pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
           repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          commit = pin["commit"]
           print(f"repo={repo}")
-          print(f"commit={pin[\"commit\"]}")
+          print(f"commit={commit}")
           ' >> "$GITHUB_OUTPUT"
       - name: Checkout pinned sparkring core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ steps.core-pin.outputs.repo }}
           ref: ${{ steps.core-pin.outputs.commit }}
           path: sparkring
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Check Markdown links
@@ -127,7 +129,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout sparkring-recipes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: recipes
       - name: Read pinned sparkring core commit
@@ -138,16 +140,17 @@ jobs:
           import json
           pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
           repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          commit = pin["commit"]
           print(f"repo={repo}")
-          print(f"commit={pin[\"commit\"]}")
+          print(f"commit={commit}")
           ' >> "$GITHUB_OUTPUT"
       - name: Checkout pinned sparkring core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ steps.core-pin.outputs.repo }}
           ref: ${{ steps.core-pin.outputs.commit }}
           path: sparkring
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v2026.10.5-recipes.1)"
+        description: "Release tag (e.g. v0.1.0-recipes.1)"
         required: true
         type: string
 
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout sparkring-recipes
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: recipes
           fetch-depth: 0
@@ -36,16 +36,17 @@ jobs:
           import json
           pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
           repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          commit = pin["commit"]
           print(f"repo={repo}")
-          print(f"commit={pin[\"commit\"]}")
+          print(f"commit={commit}")
           ' >> "$GITHUB_OUTPUT"
       - name: Checkout pinned sparkring core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ steps.core-pin.outputs.repo }}
           ref: ${{ steps.core-pin.outputs.commit }}
           path: sparkring
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies
