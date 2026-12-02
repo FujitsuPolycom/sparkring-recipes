@@ -1,0 +1,16 @@
+{
+  "schema": "sparkring-release-selection/v1",
+  "id": "dev-20260927-mimovision-cuda1342-nccl2323-status032",
+  "selection": "published-immutable-reference",
+  "image": "ghcr.io/fujitsupolycom/sparkring@sha256:2c45153abf19af4f2b4bf10445cfc96c711c375a6fc5c04d3a2b55496f3acfe3",
+  "inputs": [
+    {
+      "path": "runtime/releases/dev-20260927-mimovision-cuda1342-nccl2323-status032/publication.json",
+      "sha256": "ee154fe096fb5b7770785a8a97e90113d58eda461527a743833a3deacfa76e9d"
+    },
+    {
+      "path": "runtime/releases/dev-20260927-mimovision-cuda1342-nccl2323-status032/installer-image.json",
+      "sha256": "a41610705105e4d4f70e00965d81a5ffedd1fe06d7370e2ca2a965073d8fab1d"
+    }
+  ]
+}

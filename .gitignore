@@ -1,0 +1,71 @@
+# Session/planning artifacts
+.remember/
+APPROACH.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+/.build/
+/.pytest_tmp/
+dist/
+.sparkring/
+
+# Model weights and large artifacts
+*.safetensors
+*.gguf
+models/
+
+# Local machine configuration & private evidence
+.claude/
+*.local.json
+deliverables/
+evidence/
+**/evidence/
+*.stderr.log
+*.stdout.log
+**/preflight*.json
+results/
+bench-results/
+run-results/
+tmp/
+scratch/
+scratchpad/
+!/performance/records/qwen38-flash-next/installer-tuning-20260925/results/
+
+# Site configuration and credentials
+scripts/config/site.yaml
+scripts/config/gate.json
+scripts/config/launch.json
+scripts/config/site-values.txt
+*.site.json
+*.site.yaml
+*.site.yml
+*.cluster.json
+*.cluster.yaml
+*.cluster.yml
+*.local.*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.ssh/
+secrets/
+
+# Editor & OS noise
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+*.deb
+*.deb.sha256

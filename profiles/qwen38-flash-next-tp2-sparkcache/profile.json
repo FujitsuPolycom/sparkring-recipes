@@ -1,0 +1,28 @@
+{
+  "schema": "sparkring-deployment/v1",
+  "id": "qwen38-flash-next-tp2-sparkcache",
+  "title": "Qwen3.8-Flash-Next NVFP4 QAD on two Sparks with persistent prefix caching",
+  "recommendation": "alternative",
+  "status": "qualified",
+  "configuration": {
+    "format": "serving-profile",
+    "path": "profiles/qwen38-flash-next-tp2/sparkcache.json"
+  },
+  "release": "runtime/releases/shared-2026.09.3/release.json",
+  "guide": "profiles/qwen38-flash-next-tp2/README.md",
+  "evidence_scope": "Bounded short/16K text, finite-score, synthetic media, concurrent-request and retained-restart checks, including physical cache restore on every rank, passed on the exact image; see runtime/releases/shared-2026.09.3/qualification.json and runtime/releases/shared-2026.09.3/correctness.json. Full-context/C16 pressure, arbitrary media and performance are not qualified.",
+  "overrides": [],
+  "launcher": {
+    "kind": "python",
+    "path": "runtime/common/toolchain_profiles.py",
+    "actions": [
+      "plan",
+      "check",
+      "create"
+    ],
+    "fixed_args": [
+      "--profile",
+      "profiles/qwen38-flash-next-tp2/sparkcache.json"
+    ]
+  }
+}

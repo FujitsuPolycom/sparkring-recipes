@@ -1,0 +1,5 @@
+# GPU-free development and CI dependencies for sparkring-recipes.
+jsonschema==4.26.0
+PyYAML==6.0.3
+pytest==8.4.2
+ruff==0.15.17

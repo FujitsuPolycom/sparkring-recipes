@@ -1,0 +1,59 @@
+{
+  "schema": "sparkring-model-names/v1",
+  "models": {
+    "local-inference-lab/GLM-5.3-Flash-NVFP4-Spark": "GLM-5.3-Flash",
+    "local-inference-lab/GLM-5.3-Flash-NVFP4": "GLM-5.3-Flash",
+    "local-inference-lab/GLM-5.3-Flash-NVFP4-MXFP8-CSF-QAD": "GLM-5.3-Flash",
+    "local-inference-lab/GLM-5.3-NVFP4": "GLM-5.3",
+    "local-inference-lab/GLM-5.3-NVFP4-CSF": "GLM-5.3",
+    "brandonmusic/GLM-5.2-EXL3-TR3v4-3.5bpw-MTP78": "GLM-5.2",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "DeepSeek-V4-Flash-0731",
+    "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": "DeepSeek-V4-Flash-Vision-Exp",
+    "deepseek-ai/DeepSeek-V4.1-Flash": "DeepSeek-V4.1-Flash",
+    "malaiwah/Qwen3.8-27B-EXL3-K5K6-hydrated": "Qwen3.8-27B",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4": "Qwen3.8-Flash-Next",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4-MXFP8-CSF-QAD": "Qwen3.8-Flash-Next",
+    "ukisai/Swift-1.5-Qwen3.8-Flash-Next-NVFP4": "Swift-1.5-Qwen3.8-Flash-Next",
+    "XiaomiMiMo/MiMo-V2.6-Flash-MOPD": "MiMo-V2.6-Flash-MOPD"
+  },
+  "quant_labels": {
+    "local-inference-lab/GLM-5.3-Flash-NVFP4-Spark": "NVFP4-Spark",
+    "local-inference-lab/GLM-5.3-Flash-NVFP4": "NVFP4",
+    "local-inference-lab/GLM-5.3-Flash-NVFP4-MXFP8-CSF-QAD": "NVFP4/MXFP8 CSF",
+    "local-inference-lab/GLM-5.3-NVFP4": "NVFP4 experts/BF16",
+    "local-inference-lab/GLM-5.3-NVFP4-CSF": "NVFP4 CSF experts/BF16",
+    "brandonmusic/GLM-5.2-EXL3-TR3v4-3.5bpw-MTP78": "EXL3 3.5bpw",
+    "deepseek-ai/DeepSeek-V4-Flash-0731": "Stock",
+    "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp": "Stock",
+    "deepseek-ai/DeepSeek-V4.1-Flash": "FP8/MXFP4",
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": "FP8/MXFP4",
+    "malaiwah/Qwen3.8-27B-EXL3-K5K6-hydrated": "EXL3 K5/K6",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4": "NVFP4",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4-MXFP8-CSF-QAD": "NVFP4/MXFP8 CSF",
+    "ukisai/Swift-1.5-Qwen3.8-Flash-Next-NVFP4": "NVFP4 experts/BF16",
+    "XiaomiMiMo/MiMo-V2.6-Flash-MOPD": "MXFP8/BF16"
+  },
+  "short_labels": {
+    "local-inference-lab/GLM-5.3-Flash-NVFP4-MXFP8-CSF-QAD": "CSF",
+    "local-inference-lab/GLM-5.3-NVFP4": "NVFP4/BF16",
+    "local-inference-lab/GLM-5.3-NVFP4-CSF": "CSF",
+    "sparkring-derived/GLM-5.3-NVFP4-CSF-Serving": "CSF",
+    "nvidia/GLM-5.3-Flash-NVFP4": "NVFP4",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4-MXFP8-CSF-QAD": "CSF",
+    "JMNI-Labs/Qwen3.8-Flash-Next-NVFP4-QAD5500-Hybrid": "NVFP4 hybrid",
+    "sparkring-derived/Qwen3.8-Flash-Next-NVFP4-QAD5500-MXFP8-Attention": "NVFP4/MXFP8",
+    "ukisai/Swift-1.5-Qwen3.8-Flash-Next-NVFP4": "NVFP4/BF16"
+  },
+  "quant_variants": {
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4@629bc3218833a38b475b719f34aa571666f4a03e": "NVFP4 QAD",
+    "local-inference-lab/Qwen3.8-Flash-Next-NVFP4@60215d26cf5e42c2db6128774032d57fc62678da": "NVFP4 QAD step 5500 PLE"
+  },
+  "publishers": {
+    "local-inference-lab": "Local Inference Lab",
+    "brandonmusic": "brandonmusic",
+    "deepseek-ai": "DeepSeek",
+    "malaiwah": "malaiwah",
+    "ukisai": "UkisAI",
+    "XiaomiMiMo": "Xiaomi MiMo"
+  }
+}

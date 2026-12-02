@@ -1,0 +1,49 @@
+{
+  "schema": "sparkring-faststart-lock/v1",
+  "status": "one-spark-native-build-passed-awaiting-four-spark-acceptance",
+  "base_image": {
+    "repository": "aidendle94/sparkrun-vllm-ds4-gb10",
+    "tag_for_humans": "production-hybrid-1.3",
+    "manifest_digest": "sha256:93824a946f1f0ad0867132a2c3809e0e7d8bec6ab38e7d0ef9fc3046e11bc8c7",
+    "config_digest": "sha256:9468d2f71748d20fcc132dd18136ccd9c185bc585c11b980582c9e1ee1233317",
+    "platform": "linux/arm64"
+  },
+  "model": {
+    "repository": "aidendle94/GLM-5.2-MXFP4-Experts-GPTQ",
+    "revision": "46537e0e16fcd156627800139b41b9c497fc7ee2",
+    "config_sha256": "ffd30e72ab8bb7e8ad560f2aaab03cc595f3106f0acf793ef96eedaf90f66d69"
+  },
+  "notes": [
+    "The immutable manifest digest, not the mutable tag, is used by the builder.",
+    "This lane reuses the community image's ARM64/SM121 vLLM and kernel foundation.",
+    "SparkRing's recovered vLLM delta is still applied fail-closed by exact preimage SHA-256.",
+    "The full source-reproducible lane remains runtime/Containerfile."
+  ],
+  "serving_image": {
+    "repository": "ghcr.io/fujitsupolycom/gb10-vllm-serving",
+    "manifest_digest": "sha256:6fc26fdad81a18f0fff67ce0a05f6d90165625ea2e1cac8a6f39bfb462017028",
+    "tag_for_humans": "quack-corrected",
+    "platform": "linux/arm64",
+    "parent_manifest_digest": "sha256:35b29616dc05677b98f647282e81a99fbca1969791ccbfca711c11a44285385e",
+    "notes": [
+      "The published GB10 runtime image. Carries the pinned vLLM, B12X, LMCache, the EXL3 quantization overlay, FlashInfer, DeepGEMM, the patched NCCL, and libspark_transport_capi.so with its probe binaries. Registers Glm4MoeForCausalLM and DeepseekV4ForCausalLM.",
+      "Its entrypoint attests a GLM profile, so a launch for another checkpoint overrides it with --entrypoint.",
+      "It is built from parent_manifest_digest by installing apache-tvm-ffi 0.1.10 and running runtime/exl3-r7/bake_runtime_artifacts.py over /opt/venv/lib/python3.12/site-packages/quack. That rewrites the cute.core.ThrMma and cute.core.ThrCopy annotations the image's cutlass no longer exports. Without the rewrite a worker raises AttributeError on cutlass.cute.core.ThrMma while determining available memory for a checkpoint other than GLM; GLM serving does not reach that call site, so the parent serves GLM and this digest serves both.",
+      "Serving evidence for DeepSeek-V4-Flash-0731 is one four-rank launch on which three ranks ran this image's content and the fourth, which has no route to a registry, ran an image built locally and never compared against this digest. A four-rank launch from a registry pull of this digest is untested."
+    ]
+  },
+  "deepseek_v4_flash_0731_hardened_serving_image": {
+    "repository": "ghcr.io/fujitsupolycom/gb10-vllm-serving",
+    "manifest_digest": "sha256:827a8e8c5749b78529cc0015dd174e1b19a0accc116bc142282f8b75428f98bd",
+    "tag_for_humans": "deepseek-v4-0731-k5-pr431-20260824",
+    "platform": "linux/arm64",
+    "base_manifest_digest": "sha256:6fc26fdad81a18f0fff67ce0a05f6d90165625ea2e1cac8a6f39bfb462017028",
+    "builder": "runtime/deepseek0731-gb10",
+    "notes": [
+      "DeepSeek-specific derivative of serving_image; the generic image remains the GLM/default rollback target.",
+      "Adds malformed-DSML recovery, sparse-row clamps, and the native PR431 top-k repair without embedding model weights.",
+      "The derivative includes SparkRing's LICENSE and THIRD_PARTY_NOTICES.md plus an OCI source-revision label; it does not claim one combined license expression for every inherited component.",
+      "A diagnostic TP4/K5 build passed 100 strict max-reasoning streams plus cold 98K and 262K tool calls, but the run did not attest this published digest. TP4/K5 and TP2/K5 still need exact post-publication pull-and-replay evidence."
+    ]
+  }
+}

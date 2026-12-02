@@ -1,0 +1,20 @@
+{
+  "schema": "sparkring-deployment/v1",
+  "id": "glm53-flash-spark-tp4-dcp1-sparkcache",
+  "title": "GLM-5.3 Flash NVFP4-Spark \u00b7 MTP3 + SparkCache",
+  "recommendation": "recommended",
+  "status": "qualified",
+  "configuration": {
+    "format": "release-profile",
+    "path": "runtime/releases/shared-2026.09.3/glm-profile-contract.json",
+    "key": "tp4-dcp1-sparkcache"
+  },
+  "release": "runtime/releases/shared-2026.09.3/release.json",
+  "guide": "profiles/glm53-flash-spark-tp4-dcp1-sparkcache/README.md",
+  "evidence_scope": "SparkRing 2026.09.3 passed bounded TP4/DCP1 text, finite-score, synthetic-media and retained-restart checks for separate NVFP4-Spark and QAD checkpoints, with physical SparkCache restore on all four ranks. See runtime/releases/shared-2026.09.3/qualification.json. Full-context, arbitrary media, long-duration stability and performance are not qualified.",
+  "overrides": [],
+  "launcher": {
+    "kind": "guide"
+  },
+  "quickstart_status": "qualified"
+}

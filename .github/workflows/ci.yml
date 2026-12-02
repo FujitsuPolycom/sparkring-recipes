@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  validate-contracts:
+    name: validate contracts & generated exports
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout sparkring-recipes
+        uses: actions/checkout@v4
+        with:
+          path: recipes
+      - name: Read pinned sparkring core commit
+        id: core-pin
+        working-directory: recipes
+        run: |
+          python3 -c '
+          import json
+          pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
+          repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          print(f"repo={repo}")
+          print(f"commit={pin[\"commit\"]}")
+          ' >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned sparkring core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.core-pin.outputs.repo }}
+          ref: ${{ steps.core-pin.outputs.commit }}
+          path: sparkring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        working-directory: recipes
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Validate recipe contracts
+        working-directory: recipes
+        run: |
+          python ../sparkring/scripts/validate_recipes.py \
+            --recipes-dir . \
+            --core-root ../sparkring
+      - name: Check profile, compose, and enhancement generators
+        working-directory: recipes
+        env:
+          PYTHONPATH: ${{ github.workspace }}/sparkring
+          SPARKRING_RECIPES_DIR: ${{ github.workspace }}/recipes
+        run: |
+          python scripts/generate_profiles.py --check
+          python scripts/generate_compose_examples.py --check
+          python scripts/generate_enhancements.py --check
+          python scripts/check_enhancements.py glm53-flash-nvfp4-spark-tp4 --json > /dev/null
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Lint Python files with ruff
+        run: ruff check .
+      - name: Check shell script syntax
+        run: |
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+
+  docs-and-safety:
+    name: docs links & release safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout sparkring-recipes
+        uses: actions/checkout@v4
+        with:
+          path: recipes
+      - name: Read pinned sparkring core commit
+        id: core-pin
+        working-directory: recipes
+        run: |
+          python3 -c '
+          import json
+          pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
+          repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          print(f"repo={repo}")
+          print(f"commit={pin[\"commit\"]}")
+          ' >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned sparkring core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.core-pin.outputs.repo }}
+          ref: ${{ steps.core-pin.outputs.commit }}
+          path: sparkring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Check Markdown links
+        working-directory: recipes
+        run: python ../sparkring/scripts/check_markdown_links.py .
+      - name: Check release safety
+        working-directory: recipes
+        run: python ../sparkring/scripts/check_release_safety.py .
+
+  recipe-unit-tests:
+    name: recipe unit tests & packaging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout sparkring-recipes
+        uses: actions/checkout@v4
+        with:
+          path: recipes
+      - name: Read pinned sparkring core commit
+        id: core-pin
+        working-directory: recipes
+        run: |
+          python3 -c '
+          import json
+          pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
+          repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          print(f"repo={repo}")
+          print(f"commit={pin[\"commit\"]}")
+          ' >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned sparkring core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.core-pin.outputs.repo }}
+          ref: ${{ steps.core-pin.outputs.commit }}
+          path: sparkring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        working-directory: recipes
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Run recipe unit tests
+        working-directory: recipes
+        env:
+          PYTHONPATH: ${{ github.workspace }}/sparkring
+          SPARKRING_RECIPES_DIR: ${{ github.workspace }}/recipes
+        run: python -m pytest scripts/test_build_recipes_deb.py scripts/test_check_enhancements.py scripts/test_profile_capacity.py scripts/test_pin_checkpoint.py -q
+      - name: Smoke test .deb and tarball packaging
+        working-directory: recipes
+        run: |
+          python scripts/build_recipes_deb.py --output /tmp/recipes-dist --tag v0.1.0-ci.1
+          dpkg-deb --info /tmp/recipes-dist/sparkring-recipes_*_all.deb
+          dpkg-deb --contents /tmp/recipes-dist/sparkring-recipes_*_all.deb | grep -q '/usr/share/sparkring/recipes/recipes.json'
+          ! dpkg-deb --contents /tmp/recipes-dist/sparkring-recipes_*_all.deb | grep -q '/usr/share/sparkring/recipes/performance/'
+          (cd /tmp/recipes-dist && sha256sum --check *.sha256)

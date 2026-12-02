@@ -1,0 +1,191 @@
+{
+  "schema": "sparkring-image-builders/v1",
+  "builders": [
+    {
+      "id": "cuda134-nccl232",
+      "path": "runtime/images/toolchain_context.py",
+      "kind": "python",
+      "reason": "Prepare the CUDA 13.4.2 toolkit stage and the patched NCCL 2.32.3 build from pinned sources, and separately selectable CUDA, NCCL or combined layers over the pinned shared-2026.09.4-rc.4 image; preparation does not invoke Docker."
+    },
+    {
+      "id": "cuda134-nccl232-assembly",
+      "path": "runtime/images/toolchain_assembly.py",
+      "kind": "python",
+      "reason": "Bind the recorded prebuilt CUDA 13.4.2 toolkit stage and NCCL 2.32.3 library to a software-layer parent and seal the toolchain receipt; preparation does not invoke Docker.",
+      "releases": [
+        "dev-20260924-cuda1342-nccl2323-status031",
+        "dev-20261001-kraken-cuda1342-nccl2323-status034",
+        "dev-20261004-kraken-cuda1342-nccl2323-status034"
+      ]
+    },
+    {
+      "id": "external-arm64",
+      "path": "runtime/images/external_context.py",
+      "kind": "python",
+      "reason": "Prepare the software layer of an installer image: a digest-pinned external vLLM/B12X ARM64 image plus SparkRing source archives and integration assets, preserving the external image's framework binaries; preparation does not invoke Docker."
+    },
+    {
+      "id": "sglang-deepseek-bounded-prefill",
+      "path": "runtime/images/sglang_extension.py",
+      "kind": "python",
+      "reason": "Prepare an isolated SGLang runtime over the pinned Qwen-capable SparkRing image; preparation requires local source and NCCL inputs and does not invoke Docker."
+    },
+    {
+      "id": "lil-r37-qwen-prefill",
+      "path": "runtime/images/source_extension.py",
+      "kind": "python",
+      "reason": "Prepare a pinned Qwen HC/checkpoint/QSA source patch over the shared ARM64 image; preparation does not invoke Docker."
+    },
+    {
+      "id": "lil-r37-shared",
+      "path": "runtime/images/feature_extension.py",
+      "kind": "python",
+      "reason": "Prepare pinned, opt-in feature additions over the shared R37 cache64 image; preparation does not invoke Docker."
+    },
+    {
+      "id": "lil-r37-cache64",
+      "path": "runtime/images/cache_extension.py",
+      "kind": "python",
+      "reason": "Prepare a pinned SparkCache native extension over the published R37 parent; the prepare action does not invoke Docker."
+    },
+    {
+      "id": "deepseek-v41-sglang",
+      "path": "runtime/deepseek-v41-sglang/build-image.sh",
+      "kind": "bash",
+      "reason": "Pinned SGLang runtime and Mia adapter with its separate Engram layout."
+    },
+    {
+      "id": "installer-derived-layer",
+      "path": "runtime/images/derived_layer.py",
+      "kind": "python",
+      "reason": "Derive an installer image in one layer from a descriptor that adds or replaces site-packages Python files or replaces the runtime-status package, re-recording its external-base and toolchain receipts; prepare does not invoke Docker, and record admits the built image for every profile of its lock. The derive_*.py builders use the same module.",
+      "releases": [
+        "dev-20260927-b12xcache-cuda1342-nccl2323-status032",
+        "dev-20260928-plainstatus-cuda1342-nccl2323-status033",
+        "dev-20261001-statusrows-cuda1342-nccl2323-status034",
+        "dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036"
+      ]
+    },
+    {
+      "id": "installer-sparkcache-gab86b70",
+      "path": "runtime/images/derived_layer.py",
+      "kind": "python",
+      "reason": "Derive the SparkCache connector-job lease layer over the release image sha256:d52737a109e0 with the descriptor runtime/images/compositions/installer-sparkcache-gab86b70/descriptor.json: it adds the reviewed lease contract vllm-connector-jobs-gab86b70.json and restates the three SparkCache verifier files that load it, in site-packages, so asynchronous page capture verifies the image's actual vLLM bytes; prepare does not invoke Docker, and record admits the built image and writes its v3 lock with the parent's SIRCL block and the two SparkCache research-only profiles listed. Research-only; no release lists it."
+    },
+    {
+      "id": "installer-kraken-csf-sources",
+      "path": "runtime/images/derive_kraken_csf_sources.py",
+      "kind": "python",
+      "reason": "Derive a kraken-line installer image whose vLLM and B12X Python sources are SparkRing's merges vLLM bc9ea774 and B12X cc36aa6f of Local Inference Lab's integration/karmic-kraken-beta, which read the GLM-5.3-Flash CSF checkpoint, over dev-20261004-kraken-cuda1342-nccl2323-status034; runtime/images/compositions/kraken-csf-sources-20261007/sources.json pins its 49 files in the parent and in the merges. Its unpublished result is the parent of the SIRCL layer of dev-20261007-kraken-csf-sircl-cuda1342-nccl2323-status034."
+    },
+    {
+      "id": "installer-sircl-layer",
+      "path": "runtime/images/sircl_layer.py",
+      "kind": "python",
+      "reason": "Add SIRCL ring sessions to a kraken-line installer image: the reproducible sparkring_sircl wheel in site-packages and both native libraries compiled in a network-less container of the parent image, recorded in its external-base receipt; prepare does not invoke Docker, and record probes and admits the built image and writes its sparkring-installer-image/v3 lock.",
+      "releases": [
+        "dev-20261007-kraken-csf-sircl-cuda1342-nccl2323-status034",
+        "dev-20261013-dcp2prefill-status038-sircl-tp6"
+      ]
+    },
+    {
+      "id": "installer-libsircl-layer",
+      "path": "runtime/images/libsircl_layer.py",
+      "kind": "python",
+      "reason": "Add libsircl, SIRCL's NCCL-compatible C library, to a kraken-line installer image with a v3 lock: the library built from the committed spark_transport/libsircl source (recorded by its git tree id) in a network-less container of the parent image, its notices and the vLLM general plugin libsircl, recorded in its external-base receipt; prepare does not invoke Docker, and record probes, checks the layer and admits the built image and writes its v3 lock with the libsircl transport. Research-only; no release lists it."
+    },
+    {
+      "id": "installer-transport-window",
+      "path": "runtime/images/derive_transport_window.py",
+      "kind": "python",
+      "reason": "Derive an image whose prepared RoCEnante transport is the repository bundle, which paces hardware-forwarded stripes within a send window; produces the unpublished intermediate image between dev-20260924 and dev-20260925."
+    },
+    {
+      "id": "installer-transport-peer-wait",
+      "path": "runtime/images/derive_transport_peer_wait.py",
+      "kind": "python",
+      "reason": "Derive an image whose prepared RoCEnante transport waits for a late peer while its queue pairs acknowledge checks and poisons the runtime only for an unreachable, stopped or inconsistent peer or after B12X_ROCE_PEER_TIMEOUT_S; its six replaced bundle files are pinned to the dev-20260927-mimovision-cuda1342-nccl2323-status032 parent.",
+      "releases": [
+        "dev-20260928-peerwait-cuda1342-nccl2323-status032"
+      ]
+    },
+    {
+      "id": "installer-transport-port-gid",
+      "path": "runtime/images/derive_transport_port_gid.py",
+      "kind": "python",
+      "reason": "Derive an image whose prepared RoCEnante transport gives each HCA the RoCE GID index of its fabric address's RoCE v2 GID, read at startup, with the configured index for a device whose GID table does not identify it; its four replaced bundle files are pinned to the dev-20260930-spinwait-cuda1342-nccl2323-status033 parent.",
+      "releases": [
+        "dev-20261001-portgid-cuda1342-nccl2323-status033"
+      ]
+    },
+    {
+      "id": "installer-tp2-hc",
+      "path": "runtime/images/derive_tp2_hc.py",
+      "kind": "python",
+      "reason": "Derive an image whose Qwen HC token-row ownership, qwen4-prefill hooks and startup audit accept TP2 as well as TP4.",
+      "releases": [
+        "dev-20260925-cuda1342-nccl2323-status031"
+      ]
+    },
+    {
+      "id": "installer-qwen-decode",
+      "path": "performance/records/qwen38-flash-next/installer-tuning-20260925/programs/build_qwen_decode.py",
+      "kind": "python",
+      "reason": "Derive an image with the Qwen4Exp SM121 decode patch that qwen_decode_patch.py writes; the installer tuning record retains both programs at their recorded paths.",
+      "releases": [
+        "dev-20260925-qwendecode-cuda1342-nccl2323-status031"
+      ]
+    },
+    {
+      "id": "installer-staging-fix",
+      "path": "runtime/images/derive_staging_fix.py",
+      "kind": "python",
+      "reason": "Derive an image whose vLLM CpuGpuBuffer.copy_to_gpu stages each host-to-device copy through fresh pinned memory.",
+      "releases": [
+        "dev-20260927-h2dstaging-cuda1342-nccl2323-status031"
+      ]
+    },
+    {
+      "id": "installer-mimo-vision",
+      "path": "runtime/images/derive_mimo_vision.py",
+      "kind": "python",
+      "reason": "Derive an image whose vLLM MiMo-V2.6 vision encoder applies its attention sinks in the softmax denominator.",
+      "releases": [
+        "dev-20260927-mimovision-cuda1342-nccl2323-status032"
+      ]
+    },
+    {
+      "id": "installer-tool-choice-contract",
+      "path": "runtime/images/derive_tool_choice_contract.py",
+      "kind": "python",
+      "reason": "Derive an image whose vLLM Chat Completions serving module installs the named and required tool_choice policy of integrations/vllm/tool_choice_contract when SPARKRING_TOOL_CHOICE_CONTRACT=1, from a parent whose serving.py is the dev-20260927-mimovision-cuda1342-nccl2323-status032 file; the published release derives from dev-20260928-peerwait-cuda1342-nccl2323-status032.",
+      "releases": [
+        "dev-20260928-toolchoice-cuda1342-nccl2323-status032"
+      ]
+    },
+    {
+      "id": "installer-spin-wait",
+      "path": "runtime/images/derive_spin_wait.py",
+      "kind": "python",
+      "reason": "Derive an image whose vLLM shared-memory readers poll for SPARKRING_SHM_BUSY_LOOP_S seconds after a read, when set, before sleeping until notified; its shm_broadcast.py is pinned to the dev-20260928-plainstatus-cuda1342-nccl2323-status033 parent.",
+      "releases": [
+        "dev-20260930-spinwait-cuda1342-nccl2323-status033"
+      ]
+    },
+    {
+      "id": "installer-dcp2-prefill",
+      "path": "runtime/images/derive_dcp2_prefill.py",
+      "kind": "python",
+      "reason": "Derive a CSF image with hash-pinned TP2/DCP2 KDA coalescing and mHC row ownership admission, including SIRCL pins and source-overlay receipts."
+    },
+    {
+      "id": "installer-sparkcache-4a17f1f5198e",
+      "path": "runtime/images/prepare_sparkcache.py",
+      "kind": "python",
+      "reason": "Prepare the pinned SparkCache 4a17f1f5198e runtime for GLM-5.3-Flash, Qwen3.8-Flash-Next and DeepSeek-V4.1-Flash over release 2026.10.4 from authenticated parent receipts, with the change-only connector logging transform of the parent's KV-connector metrics logger; the shared derived-layer builder builds the one layer and records the image's sparkring-installer-image/v3 lock for its twenty profiles.",
+      "releases": [
+        "dev-20261016-sparkcache-4a17f1f5198e-status038"
+      ]
+    }
+  ]
+}

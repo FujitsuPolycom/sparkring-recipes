@@ -1,0 +1,6 @@
+{
+  "schema": "sparkring-core-pin/v1",
+  "repository": "https://github.com/FujitsuPolycom/sparkring",
+  "tag": "pre-recipes-split",
+  "commit": "e4b210edba3a2f0a2c151f09df74dcea62a4f6fc"
+}

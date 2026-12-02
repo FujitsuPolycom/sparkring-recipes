@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.patch text eol=lf whitespace=-trailing-space
+*.gz -text
+*.tgz -text
+*.png -text
+*.jpg -text
+*.pdf -text

@@ -1,0 +1,225 @@
+{
+  "schema": "sparkring-profile-capacity/v1",
+  "profiles": {
+    "qwen38-flash-next-tp2": {
+      "tokens": 2877721,
+      "source": "runtime/releases/shared-2026.09.3/correctness.json",
+      "witness": "\"reported_kv_pool_tokens\": 2877721",
+      "conditions": "Qwen QAD TP2/DCP1 with SparkCache on SparkRing 2026.09.3, 24 GiB FP8 KV per rank, 262144 configured context, 16 sequences, 8192 batch and MTP3. Engine-reported capacity, not proof that sixteen full-context requests fit.",
+      "kv_bytes_per_rank": 25769803776,
+      "checkpoint": "qad-step-4000",
+      "kv_evidence": "--kv-cache-memory-bytes 25769803776 in the serving configuration of the measured SparkCache profile, profiles/qwen38-flash-next-tp2/sparkcache.json at tag shared-2026.09.3; correctness.json records the checkpoint revision 629bc3218833 (qad-step-4000).",
+      "checkpoints": {
+        "csf": {
+          "tokens": 2534058,
+          "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-kv-pools-20261012.md",
+          "witness": "GPU KV cache size: 2,534,058 tokens",
+          "kv_bytes_per_rank": 25769803776,
+          "conditions": "Qwen3.8-Flash-Next csf TP2/DCP1 installed with sudo sparkring install --checkpoint csf and no research options on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, positions 6 and 7 of an eight-Spark ring, 24 GiB FP8 target KV per rank with the MTP draft's KV cache auto, 262144 configured context. Engine-reported capacity; not proof that concurrent full-context requests fit."
+        }
+      }
+    },
+    "deepseek-v41-flash-sglang-cycle": {
+      "tokens": 1499904,
+      "source": "performance/records/deepseek-v41-flash/sglang-soak-20260912.md",
+      "witness": "token pool 1500000 (actual 1499904)",
+      "conditions": "Contributor-recorded SGLang TP4/EP4 pool at 430080 context, chunk 4096, eight requests and memory fraction 0.90. Sizing reference for the separate 262144-context recipe default; not qualification of a rebuilt image."
+    },
+    "glm53-flash-spark-tp2-dcp1-sparkcache": {
+      "tokens": 1081922,
+      "source": "runtime/releases/shared-2026.09.3/correctness.json",
+      "witness": "\"reported_kv_pool_tokens\": 1081922",
+      "conditions": "GLM Spark TP2/DCP1 with SparkCache on SparkRing 2026.09.3, 7.5 GiB KV per rank and 1048576 configured context. Engine-reported capacity; not full-context qualification.",
+      "kv_bytes_per_rank": 8053063680,
+      "kv_evidence": "\"kv_cache_memory_bytes\": 8053063680 of tp2-dcp1-sparkcache in runtime/releases/shared-2026.09.3/glm-profile-contract.json."
+    },
+    "glm53-flash-nvfp4-spark-tp2": {
+      "tokens": 1530566,
+      "source": "performance/records/images/dev-20260928-plainstatus-glm53-flash-tp2-20260929.md",
+      "witness": "GPU KV cache size: 1,530,566 tokens",
+      "conditions": "GLM-5.3-Flash NVFP4-Spark TP2/DCP1 installer profile on image dev-20260928-plainstatus-cuda1342-nccl2323-status033, 10 GiB KV per rank in 2,048-token pages and 1048576 configured context. Engine-reported capacity; not full-context qualification.",
+      "kv_bytes_per_rank": 10737418240,
+      "checkpoints": {
+        "nvfp4-qad": {
+          "tokens": 736274,
+          "source": "performance/records/glm53-flash/nvfp4-qad-tp2-kv-capacity-20261002.md",
+          "witness": "GPU KV cache size: 736,274 tokens",
+          "kv_bytes_per_rank": 5368709120,
+          "conditions": "GLM-5.3-Flash nvfp4-qad TP2/DCP1 installer profile on image dev-20261001-kraken-cuda1342-nccl2323-status034, on one half of a four-Spark ring, 5 GiB FP8 KV per rank in 2,048-token pages and 524288 configured context. Engine-reported capacity; not proof that concurrent full-context requests fit."
+        },
+        "csf": {
+          "tokens": 1472548,
+          "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-glm53-flash-nvfp4-spark-tp2-dcp2-pair-20261013.md",
+          "witness": "| KV tokens | 1,472,548 | 4,126,165 |",
+          "kv_bytes_per_rank": 10737418240,
+          "conditions": "GLM-5.3-Flash csf TP2/DCP1 installed with sudo sparkring install --checkpoint csf and otherwise the profile's settings on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, positions 6 and 7 of an eight-Spark ring, 10 GiB FP8 KV per rank and 1048576 configured context (the DCP1 column of the record). Engine-reported capacity; not full-context qualification."
+        }
+      }
+    },
+    "glm53-flash-nvfp4-spark-tp2-dcp2": {
+      "tokens": 4126165,
+      "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-glm53-flash-nvfp4-spark-tp2-dcp2-pair-20261013.md",
+      "witness": "| KV tokens | 1,472,548 | 4,126,165 |",
+      "conditions": "GLM-5.3-Flash CSF TP2/DCP2 settings of the research profile on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, positions 6 and 7 of an eight-Spark ring, 14 GiB FP8 KV per rank in 2,048-token pages and 1048576 configured context. Engine-reported capacity; not full-context qualification.",
+      "kv_bytes_per_rank": 15032385536
+    },
+    "glm53-flash-nvfp4-spark-tp4": {
+      "tokens": 6128169,
+      "source": "performance/records/images/dev-20260928-plainstatus-glm53-flash-tp4-20260929.md",
+      "witness": "GPU KV cache size: 6,128,169 tokens",
+      "conditions": "GLM-5.3-Flash NVFP4-Spark TP4/DCP1 installer profile on image dev-20260928-plainstatus-cuda1342-nccl2323-status033, 40 GiB KV per rank in 1,024-token pages and 1048576 configured context. Engine-reported capacity; not full-context qualification.",
+      "kv_bytes_per_rank": 42949672960,
+      "checkpoints": {
+        "csf": {
+          "tokens": 5668802,
+          "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-release-2026.10.3-plain-tp4-20261013.md",
+          "witness": "5,668,802 tokens for GLM on the path",
+          "kv_bytes_per_rank": 39728447488,
+          "conditions": "GLM-5.3-Flash csf TP4/DCP1 installed without research options from release 2026.10.3's package on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, positions 0-3 of an eight-Spark ring used as a path of four. Engine-reported capacity; not full-context qualification.",
+          "kv_evidence": "--kv-cache-memory-bytes 39728447488 in the csf checkpoint's settings of profiles/glm53-flash-nvfp4-spark-tp4/config.json, which the record's installation used unchanged."
+        }
+      }
+    },
+    "glm52-exl3-r7-3.5bpw": {
+      "tokens": 1156864,
+      "source": "profiles/glm52-exl3-r7-3.5bpw/recipe.json",
+      "witness": "\"reported_kv_tokens\": 1156864",
+      "conditions": "Recorded EXL3 TP4/DCP4 profile, 9,250,000,000 KV bytes per rank.",
+      "kv_bytes_per_rank": 9250000000
+    },
+    "deepseek-v41-flash-cycle": {
+      "tokens": 2182642,
+      "source": "profiles/deepseek-v41-flash-cycle/recipe.json",
+      "witness": "10.94 GiB = 2,182,642 tokens",
+      "conditions": "TP4, Engram on NVMe, gpu_memory_utilization 0.83 and 430,080 configured context tokens. This is a sizing reference for the 1M request default; enabled features and context settings affect the resulting pool.",
+      "approximate": true
+    },
+    "qwen38-27b-exl3-k5k6": {
+      "tokens": 8743342,
+      "source": "profiles/qwen38-27b-exl3-k5k6/recipe.json",
+      "witness": "8743342-token logical KV pool",
+      "conditions": "Reported startup for the normalized TP4 profile; maximum configured sequences 64."
+    },
+    "qwen38-27b-exl3-k5k6-pair": {
+      "tokens": 4130233,
+      "source": "profiles/qwen38-27b-exl3-k5k6-pair/recipe.json",
+      "witness": "4130233-token logical KV pool",
+      "conditions": "Reported startup for the normalized TP2 profile; maximum configured sequences 32."
+    },
+    "glm53-flash-spark-tp4-dcp1-sparkcache": {
+      "tokens": 2278454,
+      "source": "runtime/releases/shared-2026.09.3/correctness.json",
+      "witness": "\"reported_kv_pool_tokens\": 2278454",
+      "conditions": "GLM Spark TP4/DCP1 with SparkCache on SparkRing 2026.09.3, 24 GiB KV per rank and 1048576 configured context. Engine-reported capacity; not full-context qualification.",
+      "kv_bytes_per_rank": 25769803776,
+      "kv_evidence": "\"kv_cache_memory_bytes\": 25769803776 of tp4-dcp1-sparkcache in runtime/releases/shared-2026.09.3/glm-profile-contract.json."
+    },
+    "deepseek-v4-flash-0731": {
+      "tokens": 1000000,
+      "source": "performance/capacity-references.md",
+      "witness": "| TP4/DCP1 | 1M |",
+      "conditions": "DeepSeek-0731 TP4/DCP1; retained README approximation at the documented 16 GiB per-rank allocation.",
+      "approximate": true
+    },
+    "deepseek-v4-flash-0731-pair": {
+      "tokens": 2198756,
+      "source": "performance/records/deepseek-v4-flash/image827a8e8c-tp2.json",
+      "witness": "GPU KV cache size: 2,198,756 tokens",
+      "conditions": "Measured TP2/DCP1 engine pool on the cached published DeepSeek image, DSpark K5, fp8_ds_mla and 16 GiB KV per rank. Model configuration/index hashes and 48-shard presence checked; no full weight checksum, fresh pull or 1M-token output-quality qualification.",
+      "kv_bytes_per_rank": 17179869184
+    },
+    "glm53-flash-spark-tp4-switched": {
+      "tokens": 2300000,
+      "source": "performance/capacity-references.md",
+      "witness": "Its table uses the shared-image table's 2.3M",
+      "conditions": "Sizing estimate using the same target checkpoint, TP4/DCP1, FP8 KV and 24 GiB per rank. Transport and source-image composition differ; not a measured switched-startup pool.",
+      "approximate": true,
+      "kv_bytes_per_rank": 25769803776
+    },
+    "qwen38-flash-next-qad-tp4": {
+      "tokens": 3131214,
+      "source": "runtime/releases/shared-2026.09.3/correctness.json",
+      "witness": "\"reported_kv_pool_tokens\": 3131214",
+      "conditions": "Qwen QAD TP4/DCP1 with SparkCache on SparkRing 2026.09.3, 24 GiB FP8 KV per rank, 262144 configured context, 16 sequences, 8192 batch and MTP3. Engine-reported capacity, not proof that sixteen full-context requests fit.",
+      "kv_bytes_per_rank": 25769803776,
+      "checkpoint": "qad-step-4000",
+      "kv_evidence": "--kv-cache-memory-bytes 25769803776 in the serving configuration of the measured SparkCache profile, profiles/qwen38-flash-next-qad-tp4/sparkcache.json at tag shared-2026.09.3; correctness.json records the checkpoint revision 629bc3218833 (qad-step-4000).",
+      "checkpoints": {
+        "qad-step5500-ple1000": {
+          "tokens": 2831661,
+          "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-release-2026.10.3-plain-tp4-20261013.md",
+          "witness": "The KV cache held 2,831,661 tokens for Qwen on each ring of four",
+          "kv_bytes_per_rank": 25769803776,
+          "conditions": "Qwen3.8-Flash-Next qad-step5500-ple1000 TP4/DCP1 installed without research options from release 2026.10.3's package on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, two rings of four: FP8 target KV in 32-token blocks and a BF16 MTP draft KV cache. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+          "kv_evidence": "--kv-cache-memory-bytes 25769803776 in profiles/qwen38-flash-next-qad-tp4/config.json, which the record's installations used unchanged."
+        }
+      }
+    },
+    "mimo-v26-flash-mopd-tp2": {
+      "tokens": 655772,
+      "source": "performance/records/images/dev-20261004-kraken-matrix-20261004.md",
+      "witness": "KV cache 655,772 tokens",
+      "conditions": "MiMo-V2.6-Flash-MOPD TP2/DCP1 installed with sudo sparkring install and the profile's settings on image dev-20261004-kraken-cuda1342-nccl2323-status034. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_bytes_per_rank": 12884901888,
+      "kv_evidence": "--kv-cache-memory-bytes 12884901888 in profiles/mimo-v26-flash-mopd-tp2/config.json, unchanged in its KV settings since the measurement."
+    },
+    "mimo-v26-flash-mopd-tp4": {
+      "tokens": 2185934,
+      "source": "performance/records/images/dev-20261004-kraken-matrix-20261004.md",
+      "witness": "KV cache 2,185,934 tokens",
+      "conditions": "MiMo-V2.6-Flash-MOPD TP4/DCP1 installed with sudo sparkring install and the profile's settings on image dev-20261004-kraken-cuda1342-nccl2323-status034. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_bytes_per_rank": 21474836480,
+      "kv_evidence": "--kv-cache-memory-bytes 21474836480 in profiles/mimo-v26-flash-mopd-tp4/config.json, unchanged in its KV settings since the measurement."
+    },
+    "deepseek-v41-flash-tp4": {
+      "tokens": 12751634,
+      "source": "performance/records/images/dev-20261013-dcp2prefill-status038-sircl-tp6-deepseek-v41-flash-tp4-kv-ring8-20261014.md",
+      "witness": "GPU KV cache size: 12,751,634 tokens",
+      "conditions": "DeepSeek-V4.1-Flash TP4 installed with sudo sparkring install --profile deepseek-v41-flash-tp4 --on 0-3 and no other options from source 4026296ae905 on image dev-20261013-dcp2prefill-status038-sircl-tp6, positions 0-3 of an eight-Spark ring, one start. The profile sets no KV size, so vLLM sizes the pool from free memory and it differs between starts (12,654,354 to 12,751,634 tokens in three starts on this image). Engine-reported capacity; not proof that concurrent full-context requests fit."
+    },
+    "glm53-nvfp4-tp8-dcp1": {
+      "tokens": 843584,
+      "source": "profiles/glm53-nvfp4-tp8-dcp1/README.md",
+      "witness": "vLLM reported a KV pool of 843,584 tokens",
+      "conditions": "GLM-5.3 TP8/DCP1 with the profile's settings and 8 sequences on image af06e272, outside sparkring install, one eight-Spark ring, one start. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_bytes_per_rank": 46170898432,
+      "kv_evidence": "--kv-cache-memory-bytes 46170898432 in profiles/glm53-nvfp4-tp8-dcp1/config.json, the settings the README's evidence names."
+    },
+    "glm53-nvfp4-csf-tp6": {
+      "tokens": 1255552,
+      "source": "performance/records/images/dev-20261013-dcp2prefill-status038-sircl-tp6-glm53-nvfp4-csf-tp6-ring8-20261014.md",
+      "witness": "`GPU KV cache size: 1,255,552 tokens`",
+      "conditions": "GLM-5.3 NVFP4-CSF TP6/DCP2 installed with the profile's settings on image dev-20261013-dcp2prefill-status038-sircl-tp6, positions 0-5 of an eight-Spark ring, 32 GiB KV per rank and 135168 configured context, one start. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_bytes_per_rank": 34359738368
+    },
+    "glm53-nvfp4-tp8": {
+      "tokens": 3374336,
+      "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-kv-pools-20261012.md",
+      "witness": "GPU KV cache size: 3,374,336 tokens",
+      "kv_bytes_per_rank": 46170898432,
+      "conditions": "GLM-5.3 TP8/DCP4 installed with sudo sparkring install and no research options on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, one eight-Spark ring, 43 GiB fp8_ds_mla KV per rank, 1048576 configured context, one start. Engine-reported capacity; not proof that concurrent full-context requests fit."
+    },
+    "deepseek-v41-flash-tp8": {
+      "tokens": 32677006,
+      "source": "performance/records/images/dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036-kv-pools-20261012.md",
+      "witness": "GPU KV cache size: 32,677,006 tokens",
+      "conditions": "DeepSeek-V4.1-Flash TP8 installed with sudo sparkring install and no research options on image dev-20261010-kraken-csf-sircl032-libsircl060cd-plugins-status036, one eight-Spark ring, one start. The profile sets no KV size, so vLLM sizes the pool from free memory and it differs between starts. Engine-reported capacity; not proof that concurrent full-context requests fit."
+    },
+    "swift15-qwen38-flash-next-tp2": {
+      "tokens": 2877721,
+      "source": "performance/records/images/dev-20261004-kraken-matrix-20261004.md",
+      "witness": "Swift-1.5-Qwen3.8-Flash-Next NVFP4, two Sparks, on Sparks 2 and 3 of ring 1; KV cache 2,877,721 tokens",
+      "kv_bytes_per_rank": 25769803776,
+      "conditions": "Swift-1.5-Qwen3.8-Flash-Next TP2/DCP1 installed with the profile's settings on image dev-20261004-kraken-cuda1342-nccl2323-status034, Sparks 2 and 3 of a ring of four, 24 GiB FP8 KV per rank, 262144 configured context. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_evidence": "--kv-cache-memory-bytes 25769803776 in profiles/swift15-qwen38-flash-next-tp2/config.json, whose KV settings have not changed since the measurement."
+    },
+    "swift15-qwen38-flash-next-tp4": {
+      "tokens": 3131214,
+      "source": "performance/records/images/dev-20261004-kraken-matrix-20261004.md",
+      "witness": "Swift-1.5-Qwen3.8-Flash-Next NVFP4, four Sparks, on ring 1; KV cache 3,131,214 tokens",
+      "kv_bytes_per_rank": 25769803776,
+      "conditions": "Swift-1.5-Qwen3.8-Flash-Next TP4/DCP1 installed with the profile's settings on image dev-20261004-kraken-cuda1342-nccl2323-status034, a ring of four, 24 GiB FP8 KV per rank, 262144 configured context. Engine-reported capacity; not proof that concurrent full-context requests fit.",
+      "kv_evidence": "--kv-cache-memory-bytes 25769803776 in profiles/swift15-qwen38-flash-next-tp4/config.json, whose KV settings have not changed since the measurement."
+    }
+  }
+}

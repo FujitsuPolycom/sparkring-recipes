@@ -1,0 +1,84 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v2026.10.5-recipes.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  release:
+    name: validate, build & publish release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout sparkring-recipes
+        uses: actions/checkout@v4
+        with:
+          path: recipes
+          fetch-depth: 0
+      - name: Read pinned sparkring core commit
+        id: core-pin
+        working-directory: recipes
+        run: |
+          python3 -c '
+          import json
+          pin = json.load(open(".github/sparkring-core-pin.json", encoding="utf-8"))
+          repo = pin["repository"].removeprefix("https://github.com/").removesuffix(".git")
+          print(f"repo={repo}")
+          print(f"commit={pin[\"commit\"]}")
+          ' >> "$GITHUB_OUTPUT"
+      - name: Checkout pinned sparkring core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.core-pin.outputs.repo }}
+          ref: ${{ steps.core-pin.outputs.commit }}
+          path: sparkring
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        working-directory: recipes
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+      - name: Validate recipe contracts & safety gates
+        working-directory: recipes
+        env:
+          PYTHONPATH: ${{ github.workspace }}/sparkring
+          SPARKRING_RECIPES_DIR: ${{ github.workspace }}/recipes
+        run: |
+          python ../sparkring/scripts/validate_recipes.py \
+            --recipes-dir . \
+            --core-root ../sparkring
+          python scripts/generate_profiles.py --check
+          python scripts/generate_compose_examples.py --check
+          python scripts/generate_enhancements.py --check
+          python ../sparkring/scripts/check_markdown_links.py .
+          python ../sparkring/scripts/check_release_safety.py .
+      - name: Build deterministic tarball and _all.deb
+        working-directory: recipes
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          python scripts/build_recipes_deb.py --output "${{ github.workspace }}/dist" --tag "$TAG"
+          (cd "${{ github.workspace }}/dist" && sha256sum --check *.sha256)
+          dpkg-deb --info "${{ github.workspace }}/dist"/sparkring-recipes_*_all.deb
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          gh release create "$TAG" "${{ github.workspace }}/dist"/* \
+            --repo "${{ github.repository }}" \
+            --title "SparkRing Recipes $TAG" \
+            --generate-notes

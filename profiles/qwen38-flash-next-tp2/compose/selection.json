@@ -1,0 +1,7 @@
+{
+  "schema": "sparkring-compose-selection/v1",
+  "profile": "qwen38-flash-next-tp2",
+  "checkpoint": "csf",
+  "image_lock": "runtime/releases/dev-20261016-sparkcache-4a17f1f5198e-status038/installer-image.json",
+  "deployment": "4e43cf39b1316cf6e2266ccbdf73ae8804e50a4081d1d9ec3dd39beaffb03186"
+}

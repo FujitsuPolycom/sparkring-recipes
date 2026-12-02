@@ -1,0 +1,16 @@
+{
+  "schema": "sparkring-release-selection/v1",
+  "id": "dev-20260928-plainstatus-cuda1342-nccl2323-status033",
+  "selection": "published-immutable-reference",
+  "image": "ghcr.io/fujitsupolycom/sparkring@sha256:c977a2d2efb7ecf9ea856cd0379fdd93a8913f0770f4627a3ae00a084cfaf582",
+  "inputs": [
+    {
+      "path": "runtime/releases/dev-20260928-plainstatus-cuda1342-nccl2323-status033/publication.json",
+      "sha256": "be277cfda6fd404ea9cf784b60d150c3baad3034e2af88be891340db308585dc"
+    },
+    {
+      "path": "runtime/releases/dev-20260928-plainstatus-cuda1342-nccl2323-status033/installer-image.json",
+      "sha256": "ca38671ce0dad0c0ade2a99e01081ed50ec33c7bc35dcef6f61ec08431243caa"
+    }
+  ]
+}
