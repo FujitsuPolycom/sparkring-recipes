@@ -21,8 +21,9 @@ Engram tables contribute each lookup element from one vocabulary shard. With
 a replicated Engram projection, reduce-scatter assembles the lookup rows
 directly on their token owners. Each owner projects and mixes just its rows.
 With a column-parallel projection, the input rows still need to match on all
-ranks for the output gather. The plugin preserves the full-row Engram
-reduction and projection for that configuration.
+ranks, and the plugin exchanges each rank's output shard via
+`all_to_all_single` when available rather than gathering the full output on
+every rank.
 
 ## Install on a four-Spark SIRCL path
 
@@ -44,7 +45,9 @@ context limit. Use `--context-length`
 for a smaller limit.
 
 The installer enables compact routing, full-head local-query attention,
-narrow KV gathers, and packed compressor projections. Full-head prefill
+narrow KV gathers, packed compressor projections, rank-local indexers,
+shard-local boundary global-KV latents, fused dtype-grouped boundary
+compaction, and encoder-only non-terminal prefill. Full-head prefill
 holds additional weights per rank. The SIRCL hardware trial used manual
 containers. The installer plan has offline coverage. [SIRCL trial](../../../performance/records/deepseek-v41-flash/row-owned-sircl-path4-20261119.md)
 
@@ -71,8 +74,40 @@ uses complete local KV caches. Set `DS41_ROW_SHARD_KV_LATENTS=1` to gather
 only KV latents on eligible layers. With both flags set,
 `DS41_ROW_SHARD_COMPRESSOR_LATENTS=1` also packs and gathers the
 index-source layers' projections without changing their dtype bits.
+Set `DS41_ROW_SHARD_LOCAL_INDEXER=1` (requires `DS41_ROW_SHARD_LOCAL_QUERIES=1`
+and `DS41_ROW_SHARD_COMPRESSOR_LATENTS=1`) to omit `qr` and index weights from
+the index-source gather, score and select index rows locally per rank, and skip
+top-k index all-gathers before local full-head attention.
+Set `DS41_ROW_SHARD_BOUNDARY_LATENTS=1` to project the ratio-1 CED boundary
+compressor locally and all-gather only its 512-column latents instead of the
+full hidden state; boundary suffix compaction packs tensors by dtype into one
+BF16 all-reduce and one FP32 all-reduce.
+Set `DS41_ROW_SHARD_ENCODER_ONLY=1` (works with `DS41_ROW_SHARD_PREFILL=1` or
+standalone) to skip CED decoder layers 20..39 and DFlash drafting on pure
+non-terminal prefill chunks where every request has more than `CED_WINDOW`
+(128) prompt tokens remaining, advancing each request's CED prefix boundary so
+later chunks never read unpopulated decoder SWA slots.
 Set `DS41_ROW_SHARD_ENGRAM_BANDS=1` to test feature-banded Engram lookups.
 The unbanded build had the highest medians on the measured NCCL cycle.
+Set `DS41_ROW_SHARD_FFN_MXFP8=1` (enabled by `--row-owned-prefill` in
+`runtime/common/experimental-overrides.json`) to replace the separate BF16 FFN
+activation and compact-route all-gathers on encoder layers `0..19` with a
+single fused MXFP8 row-quantization plus `RouteRecord` all-gather (`[q, 2664]`
+BF16-equivalent rows for `hidden=5120, top_k=6`), dispatching pre-quantized
+activations into `B12xExperts` (`ExecutionCapacity(input_format="mxfp8")`) and
+reusing pre-quantized inputs (plus `swiglu_quantize_rows` where supported) as
+well as cached FFN capabilities and per-forward scratch buffers on shared
+experts. The plugin probes installed `b12x` capabilities once per forward and
+agrees across TP ranks; on unmodified `b12x` images lacking those extensions it
+falls back transparently to the Phase 1 BF16 FFN all-gather.
+Set `DS41_ROW_SHARD_MTP_SHARD=1` (enabled by `--row-owned-prefill`; works with
+`DS41_ROW_SHARD_PREFILL=1` or standalone) to output-shard `mtp.0.main_proj`
+along `dim=0` (`[5120 // world_size, 15360]`) on TP2, TP4, and TP8 with a
+bit-exact column all-gather (paired with `SIRCL_ALLGATHER_MAX_BYTES=262144` in
+`runtime/common/experimental-overrides.json` so C=8/C=16 gathers stay within
+the direct-gather limit); it is a no-op on TP1, TP3, TP6, or unaligned widths.
+For `_finish_encoder_only`, the plugin reuses a cached zero buffer across
+chunks instead of re-allocating it on every pass.
 
 The TP4 profile normally uses a column-parallel Engram projection. To test
 the reduce-scatter path, set `"projection_tp": false` in the profile's
@@ -88,9 +123,12 @@ have an unpadded token count divisible by the TP size, and include a prefill
 request. Pure decode, captured graphs, and smaller or padded tails use the
 image's full-row path.
 
-The first eight eligible forwards log `DS41_ROW_SHARD` with the rank, owned
+The first eight eligible forwards (plus the first non-terminal
+`encoder_only=1` pass beyond warmup) log `DS41_ROW_SHARD` with the rank, owned
 rows and collective counts. With replicated Engram projection, `engram_rs=2`
-reports that both Engram layers delivered lookup rows to their owners.
+reports that both Engram layers delivered lookup rows to their owners; with
+column-parallel Engram projection using `all_to_all_single`, `engram_a2a=2`
+reports the sharded exchange.
 The `indexer_gathers` counter reports how many indexers distributed scoring.
 
 ## Verify the source pins and tensor layout
